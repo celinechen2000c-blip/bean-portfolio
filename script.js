@@ -84,6 +84,128 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   });
 
+  /* ====== 自由漫游角色 ====== */
+  const walker = document.getElementById('walker');
+  if (walker) {
+    const SPEED = 0.6;           // 每帧移动像素
+    const TURN_CHANCE = 0.012;   // 每帧转向概率
+    const PAUSE_CHANCE = 0.003;  // 每帧暂停概率
+    const PAUSE_DURATION = 1800; // 暂停毫秒
+    const MARGIN = 20;
+
+    let wx = window.innerWidth * 0.7;
+    let wy = window.innerHeight * 0.35;
+    let vx = SPEED;
+    let vy = 0;
+    let isPaused = false;
+    let pauseTimer = null;
+    let animId = null;
+
+    // 拖拽状态
+    let isDragging = false;
+    let dragStartX = 0, dragStartY = 0;
+    let walkerStartX = 0, walkerStartY = 0;
+
+    const updatePosition = () => {
+      walker.style.left = wx + 'px';
+      walker.style.top = wy + 'px';
+    };
+
+    const updateFlip = () => {
+      walker.classList.toggle('flip', vx < 0);
+    };
+
+    const resumeWalk = () => {
+      isPaused = false;
+      walker.classList.remove('paused');
+      const angle = Math.random() * Math.PI * 2;
+      const s = SPEED * (0.6 + Math.random() * 0.8);
+      vx = Math.cos(angle) * s;
+      vy = Math.sin(angle) * s;
+      updateFlip();
+    };
+
+    const startPause = () => {
+      isPaused = true;
+      walker.classList.add('paused');
+      vx = 0;
+      vy = 0;
+      pauseTimer = setTimeout(resumeWalk, PAUSE_DURATION * (0.5 + Math.random()));
+    };
+
+    const tick = () => {
+      if (!isDragging && !isPaused) {
+        // 随机转向
+        if (Math.random() < TURN_CHANCE) {
+          const angle = Math.atan2(vy, vx) + (Math.random() - 0.5) * 1.2;
+          const s = SPEED * (0.6 + Math.random() * 0.8);
+          vx = Math.cos(angle) * s;
+          vy = Math.sin(angle) * s;
+          updateFlip();
+        }
+        // 随机暂停
+        if (Math.random() < PAUSE_CHANCE) {
+          startPause();
+        }
+        // 边界反弹
+        const ww = window.innerWidth - 88 - MARGIN;
+        const wh = window.innerHeight - 116 - MARGIN;
+        wx += vx;
+        wy += vy;
+        if (wx < MARGIN) { wx = MARGIN; vx = Math.abs(vx); updateFlip(); }
+        if (wx > ww) { wx = ww; vx = -Math.abs(vx); updateFlip(); }
+        if (wy < MARGIN) { wy = MARGIN; vy = Math.abs(vy); }
+        if (wy > wh) { wy = wh; vy = -Math.abs(vy); }
+        updatePosition();
+      }
+      animId = requestAnimationFrame(tick);
+    };
+
+    // 拖拽事件
+    walker.addEventListener('pointerdown', (e) => {
+      if (e.pointerType === 'mouse' && e.button !== 0) return;
+      isDragging = true;
+      walker.classList.add('dragging', 'paused');
+      walker.setPointerCapture(e.pointerId);
+      dragStartX = e.clientX;
+      dragStartY = e.clientY;
+      walkerStartX = wx;
+      walkerStartY = wy;
+      if (pauseTimer) { clearTimeout(pauseTimer); pauseTimer = null; }
+      isPaused = false;
+    });
+
+    walker.addEventListener('pointermove', (e) => {
+      if (!isDragging) return;
+      const dx = e.clientX - dragStartX;
+      const dy = e.clientY - dragStartY;
+      wx = Math.max(MARGIN, Math.min(window.innerWidth - 88 - MARGIN, walkerStartX + dx));
+      wy = Math.max(MARGIN, Math.min(window.innerHeight - 116 - MARGIN, walkerStartY + dy));
+      updatePosition();
+    });
+
+    walker.addEventListener('pointerup', () => {
+      if (!isDragging) return;
+      isDragging = false;
+      walker.classList.remove('dragging', 'paused');
+      const angle = Math.random() * Math.PI * 2;
+      const s = SPEED * (0.6 + Math.random() * 0.8);
+      vx = Math.cos(angle) * s;
+      vy = Math.sin(angle) * s;
+      updateFlip();
+    });
+
+    // 窗口大小变化时修正位置
+    window.addEventListener('resize', () => {
+      wx = Math.min(wx, window.innerWidth - 88 - MARGIN);
+      wy = Math.min(wy, window.innerHeight - 116 - MARGIN);
+      updatePosition();
+    });
+
+    updatePosition();
+    animId = requestAnimationFrame(tick);
+  }
+
   if ('IntersectionObserver' in window) {
     const observer = new IntersectionObserver((entries) => {
       entries.forEach((entry) => {
