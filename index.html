@@ -55,24 +55,24 @@
       <article class="demo-card demo-card-featured reveal">
         <div class="demo-content">
           <div class="demo-index">01</div>
-          <span class="pill">AI 教育 · 语音交互</span>
-          <h3>AI 诗词陪练</h3>
-          <p>通过语音朗读、识别与鼓励式反馈，帮助儿童完成诗词背诵与复述练习，让“对错判断”变成更自然、更有陪伴感的学习过程。</p>
+          <span class="pill">AI 陪伴 · 语音交互</span>
+          <h3>AI 声音陪练师</h3>
+          <p>为老年人提供诗词朗诵与语音陪伴体验，通过浑厚自然的人声诵读、清晰的交互引导，让每一次使用都像有一位老友在身旁轻声朗读。</p>
           <div class="demo-meta">
-            <div><strong>核心能力</strong><span>ASR · 内容匹配 · 反馈生成 · TTS</span></div>
-            <div><strong>产品重点</strong><span>儿童容错 · 低挫败反馈 · 评分解释</span></div>
+            <div><strong>核心能力</strong><span>TTS 诵读 · 语速调节 · 正念陪伴 · 大字模式</span></div>
+            <div><strong>产品重点</strong><span>老年人友好 · 情感陪伴 · 缓慢语速</span></div>
           </div>
           <button class="text-link" data-modal="demo-poem">查看完整案例 <span>↗</span></button>
         </div>
         <div class="demo-preview poem-preview" aria-hidden="true">
           <div class="preview-window">
             <div class="preview-topbar"><span></span><span></span><span></span></div>
-            <div class="poem-card">
-              <small>今日挑战</small>
-              <h4>静夜思</h4>
-              <p>床前明月光<br>疑是地上霜</p>
-              <div class="wave"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
-              <button>按住朗读</button>
+            <div class="poem-card" id="poemCard">
+              <small>今日推荐</small>
+              <h4>面朝大海，春暖花开</h4>
+              <p>从明天起，做一个幸福的人<br>喂马、劈柴，周游世界<br>从明天起，关心粮食和蔬菜<br>我有一所房子，面朝大海，春暖花开</p>
+              <div class="wave" id="poemWave"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+              <button id="poemPlayBtn">🔊 点击收听朗诵</button>
             </div>
           </div>
         </div>
@@ -108,7 +108,7 @@
         <h2>最近在做什么</h2>
       </div>
       <div class="log-grid">
-        <article class="log-card reveal"><time>2026.07</time><h3>如何为儿童语音评分设计“有温度的容错”</h3><p>从识别误差、内容准确率到鼓励式反馈，拆解一次 AI 教育产品的评测设计。</p><a href="#thinking">阅读记录 →</a></article>
+        <article class="log-card reveal"><time>2026.07</time><h3>为老年人设计声音陪伴：慢下来才是对的</h3><p>从语速、音色、界面和交互四个维度，拆解一次适老化 AI 声音产品的设计思路。</p><a href="#thinking">阅读记录 →</a></article>
         <article class="log-card reveal"><time>2026.06</time><h3>AI 产品不能只有 Prompt</h3><p>模型之外，规则、状态、确认机制和失败兜底如何共同构成可靠体验。</p><a href="#thinking">阅读记录 →</a></article>
         <article class="log-card reveal"><time>2026.05</time><h3>从想法到 Demo：我的 48 小时验证流程</h3><p>如何把模糊需求压缩成最小任务闭环，并快速验证用户是否真的需要它。</p><a href="#thinking">阅读记录 →</a></article>
       </div>
@@ -141,7 +141,7 @@
         </div>
         <div class="experience">
           <h3>项目经历</h3>
-          <div class="experience-item"><span>AI 诗词陪练</span><p>负责产品定义、语音交互流程、鼓励式评分策略与 Demo 验证。</p></div>
+          <div class="experience-item"><span>AI 声音陪练师</span><p>负责产品定义、适老化语音交互设计、朗诵语速策略与 Demo 验证。</p></div>
           <div class="experience-item"><span>AI 产品方案诊断器</span><p>设计结构化诊断流程、Agent 提问策略、风险检查与产品卡片输出。</p></div>
         </div>
       </div>
@@ -188,8 +188,8 @@
 
   <dialog class="case-modal" id="demo-poem">
     <button class="modal-close" aria-label="关闭">×</button>
-    <span class="pill">AI 教育 · 语音交互</span><h2>AI 诗词陪练</h2>
-    <div class="case-grid"><div><h3>Problem</h3><p>传统背诵工具多以机械的对错判断为主，对儿童发音差异和停顿容错不足，也难以提供有陪伴感的反馈。</p></div><div><h3>Insight</h3><p>儿童需要的不只是“是否正确”，而是知道哪里做得好、哪里可以再试一次，并保持继续练习的意愿。</p></div><div><h3>AI Design</h3><p>ASR 负责转写，规则层完成诗词匹配与关键错漏判断，生成模型负责把结果转化为友好、可理解的反馈。</p></div><div><h3>Evaluation</h3><p>关注内容识别准确率、误判率、完成率、再次尝试率，以及儿童是否理解反馈。</p></div><div><h3>Failure Cases</h3><p>针对环境噪声、方言、儿童发音和断句异常，提供重试、局部提示与人工可解释反馈。</p></div><div><h3>Next Step</h3><p>增加分龄评分、家长学习报告与连续闯关机制，验证长期使用效果。</p></div></div>
+    <span class="pill">AI 陪伴 · 语音交互</span><h2>AI 声音陪练师</h2>
+    <div class="case-grid"><div><h3>Problem</h3><p>老年人群体往往缺乏日常陪伴与精神滋养，市场上大部分语音产品面向年轻用户，忽视了大字体、慢语速、简单交互等适老化需求。</p></div><div><h3>Insight</h3><p>老年人需要的不是功能丰富的 App，而是简单温暖的人声陪伴——一键即可收听经典诗词朗诵，声音低沉柔和，像老友在耳边说话。</p></div><div><h3>AI Design</h3><p>精选浑厚自然的语音合成模型，字间停顿适当延长，支持语速三档调节与重复播放；界面采用大字号、高对比度，配合朗诵进度提示。</p></div><div><h3>Evaluation</h3><p>关注使用时长、重复收听率、语速偏好分布、朗诵完成率，以及老年人的主观陪伴感反馈。</p></div><div><h3>Failure Cases</h3><p>针对听力差异提供音量增强；语音播报中断时自动恢复；长文本分段处理避免疲劳；无网络时预置离线朗诵。</p></div><div><h3>Next Step</h3><p>增加更多朗诵主题与经典文章；加入定时朗诵功能（如午间陪伴、晚间诗歌）；收集老年人的偏好反馈持续优化声音质感。</p></div></div>
   </dialog>
 
   <dialog class="case-modal" id="demo-diagnosis">

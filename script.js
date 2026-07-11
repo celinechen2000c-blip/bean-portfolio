@@ -84,6 +84,65 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   });
 
+  /* ====== 语音朗诵 ====== */
+  const poemBtn = document.getElementById('poemPlayBtn');
+  const poemWave = document.getElementById('poemWave');
+  if (poemBtn) {
+    let isPlaying = false;
+    const poemText = '从明天起，做一个幸福的人。喂马、劈柴，周游世界。从明天起，关心粮食和蔬菜。我有一所房子，面朝大海，春暖花开。';
+
+    const getDeepVoice = () => {
+      const voices = speechSynthesis.getVoices();
+      // 优先选浑厚的中文男声
+      const preferred = voices.find(v =>
+        (v.lang.startsWith('zh') && v.name.includes('Male')) ||
+        (v.lang === 'zh-CN' && v.name.includes('Sinji')) ||
+        (v.lang === 'zh-HK')
+      );
+      // 回退：任意中文声，降低音调模拟浑厚
+      return preferred || voices.find(v => v.lang.startsWith('zh')) || null;
+    };
+
+    const speak = () => {
+      if (isPlaying) {
+        speechSynthesis.cancel();
+        isPlaying = false;
+        poemBtn.textContent = '🔊 点击收听朗诵';
+        poemWave?.classList.remove('active');
+        return;
+      }
+      const utterance = new SpeechSynthesisUtterance(poemText);
+      const voice = getDeepVoice();
+      if (voice) utterance.voice = voice;
+      utterance.lang = 'zh-CN';
+      utterance.rate = 0.72;    // 缓慢
+      utterance.pitch = 0.78;   // 低沉
+      utterance.volume = 1;
+
+      utterance.onstart = () => {
+        isPlaying = true;
+        poemBtn.textContent = '⏸ 停止朗诵';
+        poemWave?.classList.add('active');
+      };
+      utterance.onend = () => {
+        isPlaying = false;
+        poemBtn.textContent = '🔊 点击收听朗诵';
+        poemWave?.classList.remove('active');
+      };
+      utterance.onerror = () => {
+        isPlaying = false;
+        poemBtn.textContent = '🔊 点击收听朗诵';
+        poemWave?.classList.remove('active');
+      };
+      speechSynthesis.speak(utterance);
+    };
+
+    poemBtn.addEventListener('click', speak);
+    // 预加载语音列表
+    speechSynthesis.onvoiceschanged = () => { /* 触发语音列表加载 */ };
+    speechSynthesis.getVoices();
+  }
+
   if ('IntersectionObserver' in window) {
     const observer = new IntersectionObserver((entries) => {
       entries.forEach((entry) => {
