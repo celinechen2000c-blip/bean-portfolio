@@ -11,13 +11,19 @@ document.addEventListener('DOMContentLoaded', () => {
 
   const answers = {
     'Bean 是一名什么样的产品经理？': 'Bean 是一名偏“产品思考 + 快速构建”的 AI 产品经理。她擅长从真实用户问题出发，判断是否应该使用 AI，并把模型能力、产品规则、交互反馈和评测指标组合成完整体验。',
-    '带我看看她最有代表性的 Demo': 'Bean 目前重点展示两个 Demo：\n\n1. AI 诗词陪练：面向儿童的语音背诵与鼓励式反馈产品。\n2. AI 产品方案诊断器：通过结构化对话帮助用户补齐 AI 产品方案。\n\n我已经带你跳转到 Demos 区域。',
+    '带我看看她最有代表性的 Demo': 'Bean 目前重点展示两个 Demo：\n\n1. AI 声音陪练师：面向老年人的诗词朗诵与语音陪伴产品，注重适老化设计与情感关怀。\n2. AI 产品方案诊断器：通过结构化对话帮助用户补齐 AI 产品方案，覆盖用户问题、AI 价值、风险评测与 MVP 定义四个模块。\n\n我已经带你跳转到 Demos 区域。',
     '她如何设计 AI 产品？': '她通常按这条路径推进：\n\n场景判断 → 用户任务拆解 → AI 与规则分工 → 交互与人工确认 → 失败路径 → 评测指标 → 最小 Demo 验证。\n\n重点不是“接入一个模型”，而是让 AI 真正完成用户任务。',
-    '她有哪些项目经历？': '她目前展示的核心项目包括 AI 诗词陪练和 AI 产品方案诊断器，分别覆盖语音交互、AI 教育、Agent 工作流、风险设计和产品评测。更多内容可以在 About 和 Demos 中查看。',
-    '如何联系 Bean？': '你可以通过邮箱 hello@chendouzi.com 联系 Bean，也可以访问她的 GitHub：github.com/celinechen2000c-blip。'
+    '她有哪些项目经历？': '她目前展示的核心项目包括 AI 声音陪练师和 AI 产品方案诊断器，分别覆盖语音交互、适老化 AI 陪伴、Agent 工作流、风险设计和产品评测。更多内容可以在 About 和 Demos 中查看。',
+    '如何联系 Bean？': '你可以通过邮箱 celinechen2000c@gmail.com 联系 Bean，也可以访问她的 GitHub：github.com/celinechen2000c-blip。'
   };
 
   const openAssistant = () => {
+    // 使用 Dify 聊天机器人
+    if (window.difyChatbot && typeof window.difyChatbot.open === 'function') {
+      window.difyChatbot.open();
+      return;
+    }
+    // 兜底：如果 Dify 未加载，回退到原有面板
     panel.classList.add('open');
     panel.setAttribute('aria-hidden', 'false');
     launcher.style.display = 'none';
@@ -77,7 +83,7 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   });
 
-  document.querySelectorAll('.case-modal').forEach((modal) => {
+  document.querySelectorAll('.case-modal, .article-modal').forEach((modal) => {
     modal.querySelector('.modal-close')?.addEventListener('click', () => modal.close());
     modal.addEventListener('click', (event) => {
       if (event.target === modal) modal.close();
@@ -89,6 +95,7 @@ document.addEventListener('DOMContentLoaded', () => {
   const poemWave = document.getElementById('poemWave');
   if (poemBtn) {
     let isPlaying = false;
+    let activeAudio = null;
     const poemLines = [
       '从明天起，做一个幸福的人。',
       '喂马、劈柴，周游世界。',
@@ -97,56 +104,81 @@ document.addEventListener('DOMContentLoaded', () => {
       '面朝大海，春暖花开。',
     ];
 
-    /* 方案 A：Google TTS（免费真人男声，可在线使用） */
-    const googleTTS = (text) => new Promise((resolve, reject) => {
-      const a = new Audio(`https://translate.google.com/translate_tts?ie=UTF-8&q=${encodeURIComponent(text)}&tl=zh-CN&total=1&idx=0&textlen=${text.length}&client=tw-ob`);
-      a.volume = 1; a.playbackRate = 0.85; // 稍慢更有朗诵感
-      let done = false;
-      a.onended = () => { done = true; resolve(); };
-      a.onerror = () => { if (!done) { done = true; reject(); } };
-      a.play().catch(() => { if (!done) { done = true; reject(); } });
-    });
-
-    /* 方案 B：Web Speech（离线兜底，自动选 Grandpa 男声） */
-    const webSpeech = (text) => new Promise(resolve => {
-      const u = new SpeechSynthesisUtterance(text);
-      const v = speechSynthesis.getVoices();
-      const male = v.find(x => x.lang.startsWith('zh') &&
-        (x.name.includes('Grandpa') || x.name.includes('Yunxi') || x.name.includes('Yunjian') || x.name.includes('Rocko') || x.name.includes('Eddy')));
-      if (male) u.voice = male;
-      u.lang = 'zh-CN'; u.rate = 0.62; u.pitch = 0.68; u.volume = 1;
-      u.onend = () => resolve(); u.onerror = () => resolve();
-      speechSynthesis.speak(u);
-    });
+    /* 方案 A：同域 Vercel API 生成“云健”浑厚神经男声 */
+    const neuralTTS = async (text) => {
+      const response = await fetch('/api/tts', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ text }),
+      });
+      if (!response.ok) throw new Error(`TTS request failed: ${response.status}`);
+      const audioUrl = URL.createObjectURL(await response.blob());
+      return new Promise((resolve, reject) => {
+        const audio = new Audio(audioUrl);
+        activeAudio = audio;
+        const cleanup = () => {
+          URL.revokeObjectURL(audioUrl);
+          if (activeAudio === audio) activeAudio = null;
+        };
+        audio.onended = () => { cleanup(); resolve(); };
+        audio.onerror = () => { cleanup(); reject(new Error('Audio playback failed')); };
+        audio.play().catch((error) => { cleanup(); reject(error); });
+      });
+    };
 
     const speakAll = async () => {
-      let useGoogle = true;
-      for (let i = 0; i < poemLines.length; i++) {
-        if (!isPlaying) break;
-        if (useGoogle) {
-          try { await googleTTS(poemLines[i]); } catch (_) { useGoogle = false; }
-        }
-        if (!useGoogle) await webSpeech(poemLines[i]);
-        if (i < poemLines.length - 1 && isPlaying) await new Promise(r => setTimeout(r, 650));
+      const text = poemLines.join('\n');
+      try {
+        await neuralTTS(text);
+      } catch (_) {
+        if (!isPlaying) return;
+        await new Promise(resolve => setTimeout(resolve, 800));
+        await neuralTTS(text);
       }
     };
 
     const speakPoem = async () => {
       if (isPlaying) {
+        activeAudio?.pause(); activeAudio = null;
         speechSynthesis.cancel(); isPlaying = false;
         poemBtn.textContent = '🔊 点击收听朗诵'; poemWave?.classList.remove('active');
         return;
       }
       isPlaying = true;
-      poemBtn.textContent = '⏸ 停止朗诵'; poemWave?.classList.add('active');
-      await speakAll();
+      poemBtn.textContent = '⏳ 正在生成朗诵'; poemWave?.classList.add('active');
+      try {
+        await speakAll();
+      } catch (_) {
+        isPlaying = false;
+        poemBtn.textContent = '朗诵加载失败，请重试';
+        poemWave?.classList.remove('active');
+        return;
+      }
       isPlaying = false;
       poemBtn.textContent = '🔊 点击收听朗诵'; poemWave?.classList.remove('active');
     };
 
     poemBtn.addEventListener('click', speakPoem);
-    speechSynthesis.onvoiceschanged = () => { speechSynthesis.getVoices(); };
-    speechSynthesis.getVoices();
+  }
+
+  /* ====== 诊断器侧边栏切换 ====== */
+  const diagSidebar = document.querySelector('.diag-sidebar');
+  if (diagSidebar) {
+    const diagButtons = diagSidebar.querySelectorAll('button[data-step]');
+    const diagPanels = document.querySelectorAll('.diag-panel[data-step]');
+    const diagProgress = document.querySelector('.diagnosis-grid .progress i');
+
+    diagButtons.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const step = btn.dataset.step;
+        diagButtons.forEach((b) => b.classList.remove('active'));
+        diagPanels.forEach((p) => p.classList.remove('active'));
+        btn.classList.add('active');
+        const targetPanel = document.querySelector(`.diag-panel[data-step="${step}"]`);
+        if (targetPanel) targetPanel.classList.add('active');
+        if (diagProgress) diagProgress.style.width = `${(parseInt(step) / 4) * 100}%`;
+      });
+    });
   }
 
   if ('IntersectionObserver' in window) {

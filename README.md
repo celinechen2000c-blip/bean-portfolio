@@ -18,7 +18,7 @@ python -m http.server 8080
 
 ## 上线前建议替换
 
-- `hello@chendouzi.com`：换成你的真实邮箱
+- `celinechen2000c@gmail.com`：换成你的真实邮箱
 - GitHub 地址：确认是否使用当前链接
 - Demo 按钮：接入真实 Demo 地址
 - Build Log 与 Thinking：替换为你的真实文章链接
