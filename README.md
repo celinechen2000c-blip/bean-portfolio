@@ -1,10 +1,21 @@
-# Bean AI PM Portfolio
+# Bean · AI 产品经理个人网站
 
-这是一个无需构建工具即可运行的静态个人网站原型。
+AI 产品经理 Bean 的个人作品集网站，展示 AI Demo、产品深度文章与项目经历。
+
+## 网站内容
+
+- **Home**：个人简介与 AI 产品关注方向
+- **Demos**：两个可直接体验的 AI 产品实验
+  - AI 声音陪练师（适老化语音朗诵 + TTS）
+  - AI 产品方案诊断器（Agent 工作流 + 结构化诊断）
+- **Thinking**：三篇 AI 产品深度文章
+  - 判断一个需求是否真的需要 AI
+  - Agent 产品为什么必须设计人工确认
+  - 从模型指标到产品指标：AI 产品如何评测
+- **About**：个人技能、工作方式与项目经历
+- **AI 助手**：集成 Dify AI 聊天机器人
 
 ## 本地预览
-
-直接双击 `index.html`，或在目录中运行：
 
 ```bash
 python -m http.server 8080
@@ -12,18 +23,26 @@ python -m http.server 8080
 
 然后打开 `http://localhost:8080`。
 
-## 上线方式
+TTS 语音功能需安装依赖：
+
+```bash
+pip install -r requirements.txt
+python api/tts.py
+```
+
+## 技术栈
+
+- 纯静态 HTML / CSS / JavaScript（无构建工具）
+- `<dialog>` 原生弹窗（Demo 案例 & 文章详情）
+- Web Speech API + Vercel TTS 双方案语音朗诵
+- Dify AI Chatbot 集成
+
+## 部署
 
 可直接部署到 Vercel、Netlify、GitHub Pages 或任意静态网站服务器。
 
-## 上线前建议替换
+## 联系方式
 
-- `celinechen2000c@gmail.com`：换成你的真实邮箱
-- GitHub 地址：确认是否使用当前链接
-- Demo 按钮：接入真实 Demo 地址
-- Build Log 与 Thinking：替换为你的真实文章链接
-- 项目经历：补充公司、角色、时间与量化结果
+- 邮箱：celinechen2000c@gmail.com
+- GitHub：[@celinechen2000c-blip](https://github.com/celinechen2000c-blip)
 
-## AI 助手
-
-当前为前端预设回答版本，已经配置 5 个默认问题。正式接入大模型时，可在 `script.js` 中将 `reply()` 替换为你的后端 API 请求，并用个人资料库作为检索来源。
