@@ -89,8 +89,6 @@ document.addEventListener('DOMContentLoaded', () => {
   const poemWave = document.getElementById('poemWave');
   if (poemBtn) {
     let isPlaying = false;
-
-    // 逐句朗诵（带停顿，更有感情）
     const poemLines = [
       '从明天起，做一个幸福的人。',
       '喂马、劈柴，周游世界。',
@@ -99,117 +97,54 @@ document.addEventListener('DOMContentLoaded', () => {
       '面朝大海，春暖花开。',
     ];
 
-    /* 方案 A：Google TTS（真人感更强） */
-    const tryGoogleLine = (line) => {
-      return new Promise((resolve, reject) => {
-        const url = `https://translate.google.com/translate_tts?ie=UTF-8&q=${encodeURIComponent(line)}&tl=zh-CN&total=1&idx=0&textlen=${line.length}&client=tw-ob`;
-        const audio = new Audio(url);
-        audio.volume = 1;
-        let resolved = false;
-        audio.onended = () => { resolved = true; resolve(); };
-        audio.onerror = () => { if (!resolved) { resolved = true; reject(new Error('tts-fail')); } };
-        audio.play().then(() => {
-          // 播放已开始
-        }).catch(() => {
-          if (!resolved) { resolved = true; reject(new Error('tts-fail')); }
-        });
-      });
-    };
+    /* 方案 A：Google TTS（免费真人男声，可在线使用） */
+    const googleTTS = (text) => new Promise((resolve, reject) => {
+      const a = new Audio(`https://translate.google.com/translate_tts?ie=UTF-8&q=${encodeURIComponent(text)}&tl=zh-CN&total=1&idx=0&textlen=${text.length}&client=tw-ob`);
+      a.volume = 1; a.playbackRate = 0.85; // 稍慢更有朗诵感
+      let done = false;
+      a.onended = () => { done = true; resolve(); };
+      a.onerror = () => { if (!done) { done = true; reject(); } };
+      a.play().catch(() => { if (!done) { done = true; reject(); } });
+    });
 
-    /* 方案 B：Web Speech API（离线兜底，逐句+停顿） */
-    const speakLineViaWebSpeech = (line) => {
-      return new Promise((resolve) => {
-        const utterance = new SpeechSynthesisUtterance(line);
-        const voices = speechSynthesis.getVoices();
+    /* 方案 B：Web Speech（离线兜底，自动选 Grandpa 男声） */
+    const webSpeech = (text) => new Promise(resolve => {
+      const u = new SpeechSynthesisUtterance(text);
+      const v = speechSynthesis.getVoices();
+      const male = v.find(x => x.lang.startsWith('zh') &&
+        (x.name.includes('Grandpa') || x.name.includes('Yunxi') || x.name.includes('Yunjian') || x.name.includes('Rocko') || x.name.includes('Eddy')));
+      if (male) u.voice = male;
+      u.lang = 'zh-CN'; u.rate = 0.62; u.pitch = 0.68; u.volume = 1;
+      u.onend = () => resolve(); u.onerror = () => resolve();
+      speechSynthesis.speak(u);
+    });
 
-        // 按优先级匹配最佳中文男声（适配 macOS / Windows）
-        const maleKeywords = [
-          'Grandpa', 'Yunxi', 'Yunyang', 'Yunjian',  // 浑厚老年男声 / Azure 神经男声
-          'Rocko', 'Reed', 'Eddy',                      // macOS 系统男声
-          'Male', 'male',                                // 通用男声标签
-          'Sinji',                                        // 其他系统
-        ];
-        let bestVoice = null;
-        for (const kw of maleKeywords) {
-          bestVoice = voices.find(v => v.lang.startsWith('zh') && v.name.includes(kw));
-          if (bestVoice) break;
-        }
-        if (!bestVoice) bestVoice = voices.find(v => v.lang.startsWith('zh-CN'));
-        if (!bestVoice) bestVoice = voices.find(v => v.lang.startsWith('zh'));
-
-        if (bestVoice) utterance.voice = bestVoice;
-        utterance.lang = 'zh-CN';
-        utterance.rate = 0.65;     // 朗诵级慢速
-        utterance.pitch = 0.70;    // 低沉浑厚
-        utterance.volume = 1;
-
-        utterance.onend = () => resolve();
-        utterance.onerror = () => resolve();
-        speechSynthesis.speak(utterance);
-      });
-    };
-
-    /* 逐句播放 */
-    const speakAllLines = async (useGoogle) => {
+    const speakAll = async () => {
+      let useGoogle = true;
       for (let i = 0; i < poemLines.length; i++) {
         if (!isPlaying) break;
         if (useGoogle) {
-          try {
-            await tryGoogleLine(poemLines[i]);
-          } catch (_) {
-            // Google TTS 失败，切到 Web Speech
-            useGoogle = false;
-            await speakLineViaWebSpeech(poemLines[i]);
-          }
-        } else {
-          await speakLineViaWebSpeech(poemLines[i]);
+          try { await googleTTS(poemLines[i]); } catch (_) { useGoogle = false; }
         }
-        // 句间自然停顿
-        if (i < poemLines.length - 1 && isPlaying) {
-          await new Promise(r => setTimeout(r, 500));
-        }
+        if (!useGoogle) await webSpeech(poemLines[i]);
+        if (i < poemLines.length - 1 && isPlaying) await new Promise(r => setTimeout(r, 650));
       }
     };
 
-    /* 主入口 */
     const speakPoem = async () => {
       if (isPlaying) {
-        speechSynthesis.cancel();
-        isPlaying = false;
-        poemBtn.textContent = '🔊 点击收听朗诵';
-        poemWave?.classList.remove('active');
+        speechSynthesis.cancel(); isPlaying = false;
+        poemBtn.textContent = '🔊 点击收听朗诵'; poemWave?.classList.remove('active');
         return;
       }
-
       isPlaying = true;
-      poemBtn.textContent = '⏸ 停止朗诵';
-      poemWave?.classList.add('active');
-
-      // 先探测 Google TTS 是否可用
-      let useGoogle = false;
-      try {
-        await tryGoogleLine(poemLines[0]);
-        useGoogle = true;
-      } catch (_) { /* 不可用，用 Web Speech */ }
-
-      if (!isPlaying) { poemWave?.classList.remove('active'); return; }
-
-      // 如果第一句用了 Google TTS，从第二句开始继续
-      if (useGoogle) {
-        await speakAllLines(true);
-      } else {
-        // 用 Web Speech 从第一句开始
-        await speakAllLines(false);
-      }
-
+      poemBtn.textContent = '⏸ 停止朗诵'; poemWave?.classList.add('active');
+      await speakAll();
       isPlaying = false;
-      poemBtn.textContent = '🔊 点击收听朗诵';
-      poemWave?.classList.remove('active');
+      poemBtn.textContent = '🔊 点击收听朗诵'; poemWave?.classList.remove('active');
     };
 
     poemBtn.addEventListener('click', speakPoem);
-
-    // 预加载语音列表
     speechSynthesis.onvoiceschanged = () => { speechSynthesis.getVoices(); };
     speechSynthesis.getVoices();
   }
