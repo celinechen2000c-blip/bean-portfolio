@@ -1,0 +1,203 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="description" content="Bean｜AI 产品经理个人网站，展示 AI Demo、产品文章与项目经历。" />
+  <title>Bean｜AI 产品经理</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="site-header">
+    <a class="brand" href="#home" aria-label="返回首页">
+      <span class="brand-mark">B</span><span>Bean</span>
+    </a>
+    <nav class="main-nav" aria-label="主导航">
+      <a href="#home">Home</a>
+      <a href="#demos">Demos</a>
+      <a href="#thinking">Thinking</a>
+      <a href="#about">About</a>
+    </nav>
+    <a class="nav-cta" href="#contact">联系我</a>
+  </header>
+
+  <main>
+    <section id="home" class="hero section-shell">
+      <div class="hero-copy reveal">
+        <span class="eyebrow">AI PRODUCT MANAGER · BUILDER</span>
+        <h1>把模糊的 AI 想法，<br><span>变成可体验、可验证的产品。</span></h1>
+        <p class="hero-lead">Hi，我是 Bean，一名专注于 AI 原生产品的产品经理。我关注 AI 如何真正进入用户工作流，并通过产品设计、Prompt、模型评测与快速原型，把创意做成真实体验。</p>
+        <div class="hero-actions">
+          <a class="button primary" href="#demos">体验我的 Demo</a>
+          <a class="button secondary" href="#thinking">阅读产品思考</a>
+        </div>
+        <div class="hero-tags" aria-label="关注方向">
+          <span>AI Agent</span><span>多模态交互</span><span>AI 教育</span><span>人机协作</span>
+        </div>
+      </div>
+      <div class="hero-visual reveal">
+        <div class="avatar-stage">
+          <div class="orbit orbit-one"></div>
+          <div class="orbit orbit-two"></div>
+          <img src="assets/bean-avatar.png" alt="Bean 的个人形象" />
+          <div class="status-card"><span class="status-dot"></span> 正在探索 AI 产品的新可能</div>
+        </div>
+      </div>
+    </section>
+
+    <section id="demos" class="section-shell section-block">
+      <div class="section-heading reveal">
+        <span class="eyebrow">SELECTED DEMOS</span>
+        <h2>两个可以直接体验的 AI 产品实验</h2>
+        <p>不只展示结果，也展示我如何定义场景、设计交互、处理失败路径与评测产品价值。</p>
+      </div>
+
+      <article class="demo-card demo-card-featured reveal">
+        <div class="demo-content">
+          <div class="demo-index">01</div>
+          <span class="pill">AI 教育 · 语音交互</span>
+          <h3>AI 诗词陪练</h3>
+          <p>通过语音朗读、识别与鼓励式反馈，帮助儿童完成诗词背诵与复述练习，让“对错判断”变成更自然、更有陪伴感的学习过程。</p>
+          <div class="demo-meta">
+            <div><strong>核心能力</strong><span>ASR · 内容匹配 · 反馈生成 · TTS</span></div>
+            <div><strong>产品重点</strong><span>儿童容错 · 低挫败反馈 · 评分解释</span></div>
+          </div>
+          <button class="text-link" data-modal="demo-poem">查看完整案例 <span>↗</span></button>
+        </div>
+        <div class="demo-preview poem-preview" aria-hidden="true">
+          <div class="preview-window">
+            <div class="preview-topbar"><span></span><span></span><span></span></div>
+            <div class="poem-card">
+              <small>今日挑战</small>
+              <h4>静夜思</h4>
+              <p>床前明月光<br>疑是地上霜</p>
+              <div class="wave"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+              <button>按住朗读</button>
+            </div>
+          </div>
+        </div>
+      </article>
+
+      <article class="demo-card reveal">
+        <div class="demo-content">
+          <div class="demo-index">02</div>
+          <span class="pill">AI 工作流 · 产品策略</span>
+          <h3>AI 产品方案诊断器</h3>
+          <p>输入一个 AI 产品创意，通过结构化对话澄清用户、问题、AI 价值、风险、评测与 MVP 范围，最终生成一张可执行的 AI 产品卡片。</p>
+          <div class="demo-meta">
+            <div><strong>核心能力</strong><span>需求澄清 · Agent 工作流 · 结构化输出</span></div>
+            <div><strong>产品重点</strong><span>Human-in-the-loop · 风险识别 · MVP 定义</span></div>
+          </div>
+          <button class="text-link" data-modal="demo-diagnosis">查看完整案例 <span>↗</span></button>
+        </div>
+        <div class="demo-preview diagnosis-preview" aria-hidden="true">
+          <div class="preview-window">
+            <div class="preview-topbar"><span></span><span></span><span></span></div>
+            <div class="diagnosis-grid">
+              <div class="diag-sidebar"><b>AI Product Canvas</b><span class="active">01 用户与问题</span><span>02 AI 价值</span><span>03 风险与评测</span><span>04 MVP 范围</span></div>
+              <div class="diag-main"><small>你的产品想法</small><p>帮助销售自动回复客户消息的 Agent</p><div class="diag-answer">这个场景中，哪些回复必须由销售确认后才能发送？</div><div class="progress"><i></i></div></div>
+            </div>
+          </div>
+        </div>
+      </article>
+    </section>
+
+    <section class="section-shell section-block build-log">
+      <div class="section-heading compact reveal">
+        <span class="eyebrow">BUILD LOG</span>
+        <h2>最近在做什么</h2>
+      </div>
+      <div class="log-grid">
+        <article class="log-card reveal"><time>2026.07</time><h3>如何为儿童语音评分设计“有温度的容错”</h3><p>从识别误差、内容准确率到鼓励式反馈，拆解一次 AI 教育产品的评测设计。</p><a href="#thinking">阅读记录 →</a></article>
+        <article class="log-card reveal"><time>2026.06</time><h3>AI 产品不能只有 Prompt</h3><p>模型之外，规则、状态、确认机制和失败兜底如何共同构成可靠体验。</p><a href="#thinking">阅读记录 →</a></article>
+        <article class="log-card reveal"><time>2026.05</time><h3>从想法到 Demo：我的 48 小时验证流程</h3><p>如何把模糊需求压缩成最小任务闭环，并快速验证用户是否真的需要它。</p><a href="#thinking">阅读记录 →</a></article>
+      </div>
+    </section>
+
+    <section id="thinking" class="thinking-section section-block">
+      <div class="section-shell">
+        <div class="section-heading reveal">
+          <span class="eyebrow">THINKING</span>
+          <h2>AI 产品文章</h2>
+          <p>记录我对 AI 场景、交互、评测和产品决策的持续思考。</p>
+        </div>
+        <div class="article-list">
+          <article class="article-row reveal"><span class="article-no">01</span><div><span class="pill">AI 产品方法</span><h3>判断一个需求是否真的需要 AI</h3><p>从不确定性、规模化价值和人机分工三个维度，识别“为了 AI 而 AI”的伪场景。</p></div><span class="article-arrow">↗</span></article>
+          <article class="article-row reveal"><span class="article-no">02</span><div><span class="pill">Agent 设计</span><h3>Agent 产品为什么必须设计人工确认</h3><p>不是所有自动化都应该一步完成。确认节点决定了效率、风险和用户信任之间的平衡。</p></div><span class="article-arrow">↗</span></article>
+          <article class="article-row reveal"><span class="article-no">03</span><div><span class="pill">Evaluation</span><h3>从模型指标到产品指标：AI 产品如何评测</h3><p>除了准确率，还应该观察任务完成率、修改成本、采纳率和用户信任。</p></div><span class="article-arrow">↗</span></article>
+        </div>
+      </div>
+    </section>
+
+    <section id="about" class="section-shell section-block about-section">
+      <div class="about-portrait reveal"><div class="portrait-card"><img src="assets/bean-avatar.png" alt="Bean 的个人形象"><span>Bean · AI PM</span></div></div>
+      <div class="about-copy reveal">
+        <span class="eyebrow">ABOUT ME</span>
+        <h2>我喜欢研究 AI 能做什么，<br>但更关心它什么时候不应该做。</h2>
+        <p>我习惯从真实用户场景出发，把一个 AI 产品拆分成模型能力、产品规则、交互反馈与评测指标。相比只写文档，我更喜欢通过可交互的 Demo 验证产品假设。</p>
+        <div class="about-grid">
+          <div><strong>我擅长</strong><span>AI 产品策略</span><span>需求与场景判断</span><span>Prompt / Agent 工作流</span><span>模型与产品评测</span></div>
+          <div><strong>工作方式</strong><span>用户问题优先</span><span>快速原型验证</span><span>明确失败路径</span><span>数据驱动迭代</span></div>
+        </div>
+        <div class="experience">
+          <h3>项目经历</h3>
+          <div class="experience-item"><span>AI 诗词陪练</span><p>负责产品定义、语音交互流程、鼓励式评分策略与 Demo 验证。</p></div>
+          <div class="experience-item"><span>AI 产品方案诊断器</span><p>设计结构化诊断流程、Agent 提问策略、风险检查与产品卡片输出。</p></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="contact" class="contact-section section-block">
+      <div class="section-shell contact-inner reveal">
+        <span class="eyebrow">LET'S CONNECT</span>
+        <h2>想聊聊 AI 产品、Demo 或合作？</h2>
+        <p>欢迎通过邮箱、微信或 GitHub 找到我。</p>
+        <div class="contact-actions">
+          <a class="button primary" href="mailto:hello@chendouzi.com">发送邮件</a>
+          <a class="button secondary" href="https://github.com/celinechen2000c-blip" target="_blank" rel="noreferrer">查看 GitHub</a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer><span>© 2026 Bean</span><span>Designed as an AI Product Portfolio</span></footer>
+
+  <button class="assistant-launcher" id="assistantLauncher" aria-label="打开 Bean 的 AI 助手">
+    <img src="assets/bean-avatar.png" alt=""><span>问问 Bean AI</span>
+  </button>
+  <aside class="assistant-panel" id="assistantPanel" aria-hidden="true">
+    <div class="assistant-header">
+      <div><img src="assets/bean-avatar.png" alt="Bean"><span><strong>Bean · AI</strong><small><i></i> 在线</small></span></div>
+      <button id="assistantClose" aria-label="关闭助手">×</button>
+    </div>
+    <div class="assistant-messages" id="assistantMessages">
+      <div class="message bot">你好，我是 Bean 的 AI 助手。你可以从下面的问题开始了解她 👋</div>
+      <div class="quick-questions" id="quickQuestions">
+        <button>Bean 是一名什么样的产品经理？</button>
+        <button>带我看看她最有代表性的 Demo</button>
+        <button>她如何设计 AI 产品？</button>
+        <button>她有哪些项目经历？</button>
+        <button>如何联系 Bean？</button>
+      </div>
+    </div>
+    <form class="assistant-input" id="assistantForm">
+      <input id="assistantInput" aria-label="输入问题" placeholder="也可以输入你想了解的问题…" autocomplete="off">
+      <button type="submit" aria-label="发送">↑</button>
+    </form>
+  </aside>
+
+  <dialog class="case-modal" id="demo-poem">
+    <button class="modal-close" aria-label="关闭">×</button>
+    <span class="pill">AI 教育 · 语音交互</span><h2>AI 诗词陪练</h2>
+    <div class="case-grid"><div><h3>Problem</h3><p>传统背诵工具多以机械的对错判断为主，对儿童发音差异和停顿容错不足，也难以提供有陪伴感的反馈。</p></div><div><h3>Insight</h3><p>儿童需要的不只是“是否正确”，而是知道哪里做得好、哪里可以再试一次，并保持继续练习的意愿。</p></div><div><h3>AI Design</h3><p>ASR 负责转写，规则层完成诗词匹配与关键错漏判断，生成模型负责把结果转化为友好、可理解的反馈。</p></div><div><h3>Evaluation</h3><p>关注内容识别准确率、误判率、完成率、再次尝试率，以及儿童是否理解反馈。</p></div><div><h3>Failure Cases</h3><p>针对环境噪声、方言、儿童发音和断句异常，提供重试、局部提示与人工可解释反馈。</p></div><div><h3>Next Step</h3><p>增加分龄评分、家长学习报告与连续闯关机制，验证长期使用效果。</p></div></div>
+  </dialog>
+
+  <dialog class="case-modal" id="demo-diagnosis">
+    <button class="modal-close" aria-label="关闭">×</button>
+    <span class="pill">AI 工作流 · 产品策略</span><h2>AI 产品方案诊断器</h2>
+    <div class="case-grid"><div><h3>Problem</h3><p>很多 AI 产品创意停留在“接入模型”，缺少明确用户、任务闭环、失败处理与评测标准。</p></div><div><h3>Insight</h3><p>与其直接生成一份完整 PRD，更有效的方式是通过连续追问，帮助用户补齐关键决策。</p></div><div><h3>AI Design</h3><p>Agent 按用户问题、AI 价值、工作流、人工确认、风险、评测与 MVP 七个模块推进，并输出结构化产品卡片。</p></div><div><h3>Evaluation</h3><p>关注信息完整率、建议采纳率、方案修改次数，以及用户完成产品定义所需时间。</p></div><div><h3>Failure Cases</h3><p>避免模型虚构市场事实；对不确定信息明确标记；对高风险自动化强制提示人工确认。</p></div><div><h3>Next Step</h3><p>加入行业模板、竞品研究入口和可协作的产品评审模式。</p></div></div>
+  </dialog>
+
+  <script src="script.js"></script>
+</body>
+</html>
