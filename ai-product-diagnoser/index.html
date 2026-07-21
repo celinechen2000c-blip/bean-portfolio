@@ -1,0 +1,161 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="description" content="AI 产品方案诊断器：把模糊的 AI 创意变成可讨论、可验证的产品方案。" />
+  <title>AI 产品方案诊断器 · Bean Lab</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="/#demos" aria-label="返回 Bean 的作品集">
+      <span class="brand-mark">B</span>
+      <span><strong>Bean Lab</strong><small>AI Product Diagnoser</small></span>
+    </a>
+    <div class="top-actions">
+      <button class="ghost" id="backBtn" type="button">返回作品集</button>
+      <button class="ghost" id="resetBtn">重新开始</button>
+      <button class="dark" id="sampleBtn">载入示例</button>
+    </div>
+  </header>
+
+  <main>
+    <section class="intro" id="introView">
+      <div class="intro-copy">
+        <span class="eyebrow">AI PRODUCT DIAGNOSER</span>
+        <h1>把一句模糊的 AI 创意，<br><span>变成一张可验证的产品方案。</span></h1>
+        <p>通过结构化对话，检查目标用户、真实问题、AI 必要性、工作流、人机协作、风险、评测与 MVP 范围。</p>
+
+        <form class="idea-box" id="ideaForm">
+          <label for="ideaInput">先说说你的 AI 产品想法</label>
+          <textarea id="ideaInput" rows="4" placeholder="例如：我想做一个帮助销售自动回复客户消息的 Agent。" required></textarea>
+          <div class="idea-footer">
+            <span>大约需要 5–8 分钟</span>
+            <button class="primary" type="submit">开始诊断 <b>→</b></button>
+          </div>
+        </form>
+
+        <div class="example-row">
+          <span>试试这些：</span>
+          <button data-example="我想做一个帮助销售自动回复客户消息的 Agent。">销售回复 Agent</button>
+          <button data-example="我想做一个帮助家长辅导孩子背古诗的 AI 产品。">AI 诗词陪练</button>
+          <button data-example="我想做一个自动总结会议并生成待办的 AI 助手。">会议助手</button>
+        </div>
+      </div>
+
+      <aside class="intro-panel">
+        <div class="panel-card">
+          <span class="panel-badge">诊断维度</span>
+          <ol>
+            <li><i>01</i><span><strong>用户与问题</strong><small>谁在什么场景下遇到了什么困难？</small></span></li>
+            <li><i>02</i><span><strong>AI 价值</strong><small>为什么需要 AI，而不是普通规则？</small></span></li>
+            <li><i>03</i><span><strong>工作流与人机边界</strong><small>AI、规则和人分别负责什么？</small></span></li>
+            <li><i>04</i><span><strong>风险与评测</strong><small>可能如何失败，怎样判断有效？</small></span></li>
+            <li><i>05</i><span><strong>MVP 范围</strong><small>第一版最小闭环应该包含什么？</small></span></li>
+          </ol>
+        </div>
+      </aside>
+    </section>
+
+    <section class="workspace hidden" id="workspaceView">
+      <aside class="progress-sidebar">
+        <div class="idea-summary">
+          <span>你的产品想法</span>
+          <p id="ideaSummary"></p>
+        </div>
+        <nav id="stepNav" aria-label="诊断进度"></nav>
+        <div class="sidebar-note">
+          <strong>Bean Tip</strong>
+          <p>没有标准答案。尽量写具体场景，而不是抽象功能。</p>
+        </div>
+      </aside>
+
+      <section class="conversation">
+        <div class="conversation-head">
+          <div>
+            <span id="stepEyebrow">STEP 1 OF 8</span>
+            <h2 id="stepTitle">目标用户是谁？</h2>
+          </div>
+          <div class="progress-ring" id="progressRing"><span>13%</span></div>
+        </div>
+
+        <div class="coach-message">
+          <div class="coach-avatar">B</div>
+          <div>
+            <strong>Bean AI 产品教练</strong>
+            <p id="stepHelp"></p>
+          </div>
+        </div>
+
+        <div class="answer-area">
+          <label id="answerLabel" for="answerInput">你的回答</label>
+          <textarea id="answerInput" rows="6"></textarea>
+          <div class="suggestions" id="suggestions"></div>
+        </div>
+
+        <div class="conversation-actions">
+          <button class="ghost" id="prevBtn">← 上一步</button>
+          <button class="primary" id="nextBtn">继续诊断 <b>→</b></button>
+        </div>
+      </section>
+
+      <aside class="insight-panel">
+        <span class="eyebrow">LIVE INSIGHT</span>
+        <h3>当前诊断观察</h3>
+        <div id="liveInsights" class="insight-list"></div>
+      </aside>
+    </section>
+
+    <section class="result hidden" id="resultView">
+      <div class="result-head">
+        <div>
+          <span class="eyebrow">DIAGNOSIS COMPLETE</span>
+          <h1>你的 AI 产品方案卡片</h1>
+          <p>这是用于讨论与验证的起点，不是最终答案。</p>
+        </div>
+        <div class="result-actions">
+          <button class="ghost" id="editBtn">返回修改</button>
+          <button class="dark" id="copyBtn">复制方案</button>
+        </div>
+      </div>
+
+      <div class="score-card">
+        <div>
+          <span>方案清晰度</span>
+          <strong id="clarityScore">82</strong>
+          <small>/ 100</small>
+        </div>
+        <div class="score-bar"><i id="scoreFill"></i></div>
+        <p id="scoreComment">核心场景已经明确，建议下一步通过真实用户访谈验证问题频率与付费意愿。</p>
+      </div>
+
+      <div class="product-card" id="productCard">
+        <div class="card-title">
+          <span>AI PRODUCT CANVAS</span>
+          <h2 id="cardIdea"></h2>
+        </div>
+        <div class="card-grid">
+          <article><span>01</span><h3>User</h3><p id="cardUser"></p></article>
+          <article><span>02</span><h3>Problem</h3><p id="cardProblem"></p></article>
+          <article><span>03</span><h3>AI Value</h3><p id="cardValue"></p></article>
+          <article><span>04</span><h3>Workflow</h3><p id="cardWorkflow"></p></article>
+          <article><span>05</span><h3>Human-in-the-loop</h3><p id="cardHuman"></p></article>
+          <article><span>06</span><h3>Risks</h3><p id="cardRisks"></p></article>
+          <article><span>07</span><h3>Evaluation</h3><p id="cardEvaluation"></p></article>
+          <article><span>08</span><h3>MVP Scope</h3><p id="cardMvp"></p></article>
+        </div>
+      </div>
+
+      <div class="next-step-card">
+        <span>下一步建议</span>
+        <h3>不要马上开发完整产品，先验证最关键的三个假设。</h3>
+        <div id="nextSteps"></div>
+      </div>
+    </section>
+  </main>
+
+  <div class="toast" id="toast">已复制到剪贴板</div>
+  <script src="script.js"></script>
+</body>
+</html>
