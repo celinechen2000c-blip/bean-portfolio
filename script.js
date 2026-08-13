@@ -9,6 +9,17 @@ document.addEventListener('DOMContentLoaded', () => {
   const input = document.getElementById('assistantInput');
   const quickQuestions = document.getElementById('quickQuestions');
 
+  /* ====== Dify 大模型接入配置 ======
+     在 Dify 后台 → 你的应用 → 左侧「API 访问」→「API 密钥」里生成一个密钥，
+     填入下面的 apiKey（以 app- 开头）。
+     注意：这是 Dify 应用的 API Key，不是 DeepSeek 的 sk- 开头的 key，也不是之前的 embed token。 */
+  const DIFY = {
+    apiKey: 'app-vjTvHKAgnDwU8kTf0d2yldqK',
+    baseUrl: 'https://api.dify.ai',
+  };
+  let conversationId = ''; // 用于保持多轮对话上下文
+
+  // 预设人设问答（保留原有的快捷体验，这些秒回、不需要调模型）
   const answers = {
     'Bean 是一名什么样的产品经理？': 'Bean 是一名偏“产品思考 + 快速构建”的 AI 产品经理。她擅长从真实用户问题出发，判断是否应该使用 AI，并把模型能力、产品规则、交互反馈和评测指标组合成完整体验。',
     '带我看看她最有代表性的 Demo': 'Bean 目前重点展示两个 Demo：\n\n1. AI 声音陪练师：面向老年人的诗词朗诵与语音陪伴产品，注重适老化设计与情感关怀。\n2. AI 产品方案诊断器：通过结构化对话帮助用户补齐 AI 产品方案，覆盖用户问题、AI 价值、风险评测与 MVP 定义四个模块。\n\n我已经带你跳转到 Demos 区域。',
@@ -18,12 +29,6 @@ document.addEventListener('DOMContentLoaded', () => {
   };
 
   const openAssistant = () => {
-    // 使用 Dify 聊天机器人
-    if (window.difyChatbot && typeof window.difyChatbot.open === 'function') {
-      window.difyChatbot.open();
-      return;
-    }
-    // 兜底：如果 Dify 未加载，回退到原有面板
     panel.classList.add('open');
     panel.setAttribute('aria-hidden', 'false');
     launcher.style.display = 'none';
@@ -39,8 +44,10 @@ document.addEventListener('DOMContentLoaded', () => {
     const el = document.createElement('div');
     el.className = `message ${type}`;
     el.textContent = text;
+    el.style.whiteSpace = 'pre-wrap'; // 支持换行
     messages.appendChild(el);
     messages.scrollTop = messages.scrollHeight;
+    return el;
   };
 
   const getAnswer = (question) => {
@@ -50,17 +57,95 @@ document.addEventListener('DOMContentLoaded', () => {
     if (q.includes('联系') || q.includes('邮箱') || q.includes('微信')) return answers['如何联系 Bean？'];
     if (q.includes('设计') || q.includes('方法') || q.includes('流程')) return answers['她如何设计 AI 产品？'];
     if (q.includes('产品经理') || q.includes('bean')) return answers['Bean 是一名什么样的产品经理？'];
-    return '这个问题目前还没有预设答案。你可以点击上面的推荐问题，或通过邮箱直接联系 Bean。';
+    return null;
   };
 
-  const reply = (question) => {
-    addMessage(question, 'user');
-    window.setTimeout(() => {
-      addMessage(getAnswer(question), 'bot');
-      if (question.toLowerCase().includes('demo')) {
-        document.getElementById('demos')?.scrollIntoView({ behavior: 'smooth' });
+  // 过滤 DeepSeek 深度思考的 <think>...</think> 标签，只显示真正的回答
+  const stripThink = (text) => {
+    let result = text.replace(/<think>[\s\S]*?<\/think>/g, '');
+    const openIdx = result.indexOf('<think>');
+    if (openIdx !== -1) result = result.slice(0, openIdx); // 未闭合的 <think> 之后的内容先隐藏
+    return result;
+  };
+
+  // 调用 Dify 大模型 API（Agent 应用只支持 streaming 模式）
+  const askDify = async (question, onUpdate) => {
+    const res = await fetch(`${DIFY.baseUrl}/v1/chat-messages`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'Authorization': `Bearer ${DIFY.apiKey}`,
+      },
+      body: JSON.stringify({
+        inputs: {},
+        query: question,
+        response_mode: 'streaming',
+        conversation_id: conversationId,
+        user: 'bean-website-user',
+      }),
+    });
+    if (!res.ok) {
+      const errText = await res.text().catch(() => '');
+      throw new Error(`Dify API ${res.status}: ${errText.slice(0, 120)}`);
+    }
+
+    // 解析 SSE 流
+    const reader = res.body.getReader();
+    const decoder = new TextDecoder();
+    let buffer = '';
+    let fullAnswer = '';
+
+    while (true) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      buffer += decoder.decode(value, { stream: true });
+      const lines = buffer.split('\n');
+      buffer = lines.pop() || ''; // 保留可能不完整的最后一行
+      for (const line of lines) {
+        const trimmed = line.trim();
+        if (!trimmed.startsWith('data:')) continue;
+        const payload = trimmed.slice(5).trim();
+        if (!payload) continue;
+        let data;
+        try { data = JSON.parse(payload); } catch { continue; }
+        if (data.conversation_id) conversationId = data.conversation_id;
+        if (data.event === 'agent_message' || data.event === 'message') {
+          fullAnswer += data.answer || '';
+          if (onUpdate) onUpdate(stripThink(fullAnswer));
+        } else if (data.event === 'error') {
+          throw new Error(data.message || 'Dify stream error');
+        }
       }
-    }, 300);
+    }
+    return stripThink(fullAnswer);
+  };
+
+  const reply = async (question) => {
+    addMessage(question, 'user');
+    const preset = getAnswer(question);
+    if (preset) {
+      // 预设问题：走本地固定答案，秒回
+      window.setTimeout(() => {
+        addMessage(preset, 'bot');
+        if (question.toLowerCase().includes('demo')) {
+          document.getElementById('demos')?.scrollIntoView({ behavior: 'smooth' });
+        }
+      }, 300);
+      return;
+    }
+    // 其他问题：交给 Dify 大模型（流式显示）
+    const loading = addMessage('正在思考…', 'bot');
+    try {
+      const answer = await askDify(question, (partial) => {
+        loading.textContent = partial || '正在思考…';
+        messages.scrollTop = messages.scrollHeight;
+      });
+      loading.textContent = answer || '（未返回内容）';
+    } catch (err) {
+      loading.textContent = '抱歉，AI 助手暂时无法回答。请稍后再试，或通过邮箱联系 Bean。';
+      console.error('Dify error:', err);
+    }
+    messages.scrollTop = messages.scrollHeight;
   };
 
   launcher?.addEventListener('click', openAssistant);

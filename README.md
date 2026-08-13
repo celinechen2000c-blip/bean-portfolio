@@ -13,7 +13,7 @@ AI 产品经理 Bean 的个人作品集网站，展示 AI Demo、产品深度文
   - Agent 产品为什么必须设计人工确认
   - 从模型指标到产品指标：AI 产品如何评测
 - **About**：个人技能、工作方式与项目经历
-- **AI 助手**：集成 Dify AI 聊天机器人
+- **AI 助手**：本地对话界面，预设人设问答 + 调用 Dify（DeepSeek 大模型）实时对答
 
 ## 本地预览
 
@@ -35,7 +35,26 @@ python api/tts.py
 - 纯静态 HTML / CSS / JavaScript（无构建工具）
 - `<dialog>` 原生弹窗（Demo 案例 & 文章详情）
 - Web Speech API + Vercel TTS 双方案语音朗诵
-- Dify AI Chatbot 集成
+- Dify API（DeepSeek 大模型）集成：本地聊天 UI，预设问题秒回，其他问题调大模型流式回答
+
+## AI 助手接入说明
+
+AI 助手使用本地自定义界面，逻辑如下：
+
+- 预设问题（如“Bean 是一名什么样的产品经理？”）→ 本地固定答案，秒回
+- 其他任意问题 → 调用 Dify 应用 API，由 DeepSeek 大模型流式回答
+
+接入大模型需在 `script.js` 顶部配置 Dify 应用信息：
+
+```js
+const DIFY = {
+  apiKey: 'app-你的Dify应用APIKey',
+  baseUrl: 'https://api.dify.ai',
+};
+```
+
+> ⚠️ 注意：`apiKey` 是 Dify 应用「API 访问」页的 API 密钥（`app-` 开头），不是 DeepSeek 的 `sk-` 密钥，也不是嵌入 token。
+> 直接写在纯静态前端中会暴露密钥，正式上线建议改用服务端/Serverless 转发。
 
 ## 部署
 
