@@ -179,7 +179,7 @@ document.addEventListener('DOMContentLoaded', () => {
   const poemBtn = document.getElementById('poemPlayBtn');
   const poemWave = document.getElementById('poemWave');
   if (poemBtn) {
-    const audio = new Audio('/assets/poem-recitation.mp3');
+    const audio = new Audio('assets/poem-recitation.mp3');
     audio.preload = 'none';
     let isPlaying = false;
     let playbackId = 0;
