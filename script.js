@@ -179,71 +179,45 @@ document.addEventListener('DOMContentLoaded', () => {
   const poemBtn = document.getElementById('poemPlayBtn');
   const poemWave = document.getElementById('poemWave');
   if (poemBtn) {
+    const audio = new Audio('/assets/poem-recitation.mp3');
+    audio.preload = 'none';
     let isPlaying = false;
-    let activeAudio = null;
-    const poemLines = [
-      '从明天起，做一个幸福的人。',
-      '喂马、劈柴，周游世界。',
-      '从明天起，关心粮食和蔬菜。',
-      '我有一所房子，',
-      '面朝大海，春暖花开。',
-    ];
+    let playbackId = 0;
 
-    /* 方案 A：同域 Vercel API 生成“云健”浑厚神经男声 */
-    const neuralTTS = async (text) => {
-      const response = await fetch('/api/tts', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ text }),
-      });
-      if (!response.ok) throw new Error(`TTS request failed: ${response.status}`);
-      const audioUrl = URL.createObjectURL(await response.blob());
-      return new Promise((resolve, reject) => {
-        const audio = new Audio(audioUrl);
-        activeAudio = audio;
-        const cleanup = () => {
-          URL.revokeObjectURL(audioUrl);
-          if (activeAudio === audio) activeAudio = null;
-        };
-        audio.onended = () => { cleanup(); resolve(); };
-        audio.onerror = () => { cleanup(); reject(new Error('Audio playback failed')); };
-        audio.play().catch((error) => { cleanup(); reject(error); });
-      });
+    const resetPoem = (label = '🔊 点击收听朗诵') => {
+      isPlaying = false;
+      poemBtn.textContent = label;
+      poemWave?.classList.remove('active');
     };
 
-    const speakAll = async () => {
-      const text = poemLines.join('\n');
-      try {
-        await neuralTTS(text);
-      } catch (_) {
-        if (!isPlaying) return;
-        await new Promise(resolve => setTimeout(resolve, 800));
-        await neuralTTS(text);
-      }
+    audio.onended = () => {
+      playbackId++;
+      resetPoem();
+    };
+    audio.onerror = () => {
+      playbackId++;
+      resetPoem('朗诵加载失败，请重试');
     };
 
-    const speakPoem = async () => {
+    poemBtn.addEventListener('click', async () => {
+      const currentPlayback = ++playbackId;
       if (isPlaying) {
-        activeAudio?.pause(); activeAudio = null;
-        speechSynthesis.cancel(); isPlaying = false;
-        poemBtn.textContent = '🔊 点击收听朗诵'; poemWave?.classList.remove('active');
+        audio.pause();
+        audio.currentTime = 0;
+        resetPoem();
         return;
       }
       isPlaying = true;
-      poemBtn.textContent = '⏳ 正在生成朗诵'; poemWave?.classList.add('active');
+      poemBtn.textContent = '⏳ 正在加载朗诵';
+      poemWave?.classList.add('active');
       try {
-        await speakAll();
+        if (audio.error) audio.load();
+        await audio.play();
+        if (currentPlayback === playbackId) poemBtn.textContent = '⏸ 停止朗诵';
       } catch (_) {
-        isPlaying = false;
-        poemBtn.textContent = '朗诵加载失败，请重试';
-        poemWave?.classList.remove('active');
-        return;
+        if (currentPlayback === playbackId) resetPoem('朗诵加载失败，请重试');
       }
-      isPlaying = false;
-      poemBtn.textContent = '🔊 点击收听朗诵'; poemWave?.classList.remove('active');
-    };
-
-    poemBtn.addEventListener('click', speakPoem);
+    });
   }
 
   /* ====== 诊断器侧边栏切换 ====== */

@@ -23,7 +23,7 @@ python -m http.server 8080
 
 然后打开 `http://localhost:8080`。
 
-TTS 语音功能需安装依赖：
+固定诗句的试听直接播放 `assets/poem-recitation.mp3`，无需后端服务。若需调用保留的动态 TTS 接口，可安装依赖：
 
 ```bash
 pip install -r requirements.txt
@@ -34,7 +34,7 @@ python api/tts.py
 
 - 纯静态 HTML / CSS / JavaScript（无构建工具）
 - `<dialog>` 原生弹窗（Demo 案例 & 文章详情）
-- Web Speech API + Vercel TTS 双方案语音朗诵
+- 静态 MP3 诗歌朗诵（固定内容，无需实时 TTS）；保留 Vercel TTS 接口供动态文本使用
 - Dify API（DeepSeek 大模型）集成：本地聊天 UI，预设问题秒回，其他问题调大模型流式回答
 
 ## AI 助手接入说明
